@@ -2,7 +2,7 @@
 
 A cozy, interactive Gingerbread Village for Factory's **12 Days of Guildmas**, built for **Stop O**. Made with Factory Droid.
 
-Click each of the six gingerbread houses to light its windows and plant a candy cane. The counter tracks how many houses are lit, and lighting all six sets off a small celebration. Falling snow, twinkling string lights, and a small Droid guide keep the street company.
+Click each of the six gingerbread houses to light its windows and plant a candy cane. The counter tracks how many houses are lit, and lighting all six sets off a small celebration. Progress is saved in the browser, so lit houses survive a reload; **Light them again** clears the saved progress. Falling snow, twinkling string lights, and a small Droid guide keep the street company.
 
 ## Run it
 
