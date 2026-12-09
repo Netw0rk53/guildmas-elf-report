@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="A cozy interactive Gingerbread Village for Factory's 12 Days of Guildmas, Stop O. Light every house, collect every candy cane.">
+  <title>Gingerbread Village · Guildmas Stop O</title>
+  <style>
+    /* ---------- Base ---------- */
+    :root {
+      --night-0: #05070f;
+      --night-1: #090e20;
+      --night-2: #10172f;
+      --night-3: #201a3b;
+      --cream: #fff6e4;
+      --cream-soft: #efdfc8;
+      --muted: #b9aec5;
+      --gold: #ffd078;
+      --gold-deep: #f0a330;
+      --orange: #ee6018;
+      --pepper: #e05a52;
+      --berry: #c74468;
+      --mint: #8fcfb4;
+      --ginger: #b56f3c;
+      --ink: #2b1a13;
+      --line: rgba(255, 219, 166, 0.17);
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+      --sans: "Avenir Next", "Segoe UI", ui-rounded, system-ui, -apple-system, sans-serif;
+      --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+
+    body {
+      min-height: 100vh;
+      color: var(--cream);
+      font-family: var(--sans);
+      font-size: 17px;
+      line-height: 1.55;
+      background:
+        radial-gradient(1100px 620px at 84% -8%, rgba(255, 205, 130, 0.18), transparent 64%),
+        radial-gradient(900px 540px at 8% 2%, rgba(105, 127, 220, 0.20), transparent 66%),
+        radial-gradient(1200px 800px at 50% 105%, rgba(238, 96, 24, 0.12), transparent 62%),
+        linear-gradient(180deg, #05070f 0%, #0a0f22 38%, #14162f 68%, #241d3f 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    ::selection { background: rgba(238, 96, 24, 0.55); color: #fff; }
+
+    a { color: var(--gold); text-underline-offset: 3px; }
+    a:hover { color: #ffe6b2; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ---------- Night sky ---------- */
+    .stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      animation: starTwinkle var(--dur, 5s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.22; transform: scale(0.8); }
+      50% { opacity: 0.92; transform: scale(1); }
+    }
+
+    .moon {
+      position: fixed;
+      top: clamp(26px, 7vh, 78px);
+      right: clamp(22px, 8vw, 132px);
+      width: clamp(78px, 10vw, 144px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.92;
+      background:
+        radial-gradient(circle at 36% 30%, #fffbea 0 18%, #ffedb8 46%, #f4cc7b 100%);
+      box-shadow:
+        0 0 46px rgba(255, 226, 159, 0.32),
+        0 0 150px rgba(255, 198, 105, 0.16);
+    }
+    .moon::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 34% 62%, rgba(191, 142, 79, 0.28) 0 8%, transparent 9%),
+        radial-gradient(circle at 63% 38%, rgba(191, 142, 79, 0.22) 0 11%, transparent 12%),
+        radial-gradient(circle at 56% 70%, rgba(191, 142, 79, 0.20) 0 6%, transparent 7%),
+        radial-gradient(circle at 24% 30%, rgba(191, 142, 79, 0.18) 0 5%, transparent 6%);
+    }
+
+    #snowfall {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .warmth {
+      position: fixed;
+      inset: auto 0 0 0;
+      height: 62vh;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.8s ease;
+      background:
+        radial-gradient(64% 72% at 50% 112%, rgba(255, 172, 84, 0.30), transparent 68%),
+        radial-gradient(42% 58% at 18% 108%, rgba(238, 96, 24, 0.18), transparent 70%);
+    }
+    body.all-lit .warmth { opacity: 1; }
+
+    /* ---------- Page shell ---------- */
+    .page {
+      position: relative;
+      z-index: 2;
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: clamp(22px, 3.2vw, 40px) clamp(16px, 3.2vw, 38px) 36px;
+    }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(210px, 288px);
+      gap: clamp(20px, 4vw, 52px);
+      align-items: center;
+      padding-top: clamp(6px, 2vw, 20px);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: clamp(14px, 2.4vw, 22px);
+      padding: 6px 13px 6px 11px;
+      border: 1px solid rgba(255, 208, 120, 0.30);
+      border-radius: 999px;
+      background: rgba(255, 208, 120, 0.065);
+      color: var(--gold);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .eyebrow .dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--pepper);
+      box-shadow: 0 0 8px rgba(224, 90, 82, 0.9);
+      flex: none;
+    }
+    .eyebrow .sep { color: rgba(255, 208, 120, 0.45); }
+
+    h1 {
+      margin-bottom: clamp(14px, 2vw, 20px);
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: clamp(2.85rem, 6.4vw, 5.1rem);
+      line-height: 0.96;
+      letter-spacing: -0.025em;
+      color: var(--cream);
+      text-shadow: 0 2px 34px rgba(255, 176, 92, 0.16);
+    }
+    h1 .gilded {
+      font-style: italic;
+      color: var(--gold);
+      background: linear-gradient(178deg, #fff0c6 6%, #ffd078 42%, #efa02e 96%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      padding-right: 0.04em;
+    }
+
+    .lede {
+      max-width: 560px;
+      margin-bottom: clamp(18px, 2.6vw, 26px);
+      color: var(--muted);
+      font-size: clamp(0.98rem, 1.35vw, 1.1rem);
+      line-height: 1.65;
+    }
+    .lede strong { color: var(--cream-soft); font-weight: 600; }
+
+    /* ---------- HUD ---------- */
+    .hud {
+      max-width: 585px;
+      padding: 15px 17px 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(155deg, rgba(25, 24, 48, 0.72), rgba(15, 17, 34, 0.58));
+      box-shadow:
+        0 18px 44px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.055);
+      backdrop-filter: blur(9px);
+      -webkit-backdrop-filter: blur(9px);
+    }
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 18px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .hud-count {
+      color: var(--cream-soft);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .hud-count strong {
+      margin: 0 2px 0 6px;
+      color: var(--gold);
+      font-family: var(--serif);
+      font-size: 1.9rem;
+      font-weight: 600;
+      letter-spacing: 0;
+      line-height: 1;
+      vertical-align: -0.13em;
+    }
+    .hud-count .total { color: rgba(255, 246, 228, 0.62); }
+
+    .cane-meter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cane-label {
+      color: rgba(255, 246, 228, 0.42);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .cane-tally {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      list-style: none;
+    }
+    .cane-tally li {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+    }
+    .cane-tally svg {
+      width: 16px;
+      height: 27px;
+      opacity: 0.55;
+      filter: saturate(0.75) brightness(0.9);
+      transform: scale(0.92);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.45s ease;
+    }
+    .cane-tally li.on svg {
+      opacity: 1;
+      filter: none;
+      transform: scale(1);
+      animation: tallyPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes tallyPop {
+      0% { transform: scale(0.55) rotate(-10deg); }
+      65% { transform: scale(1.16) rotate(3deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+
+    .progress {
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+    .progress-fill {
+      display: block;
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background:
+        repeating-linear-gradient(115deg, #ee6018 0 10px, #ffcd72 10px 20px);
+      background-size: 22px 100%;
+      box-shadow: 0 0 12px rgba(238, 96, 24, 0.55);
+      transition: width 0.65s cubic-bezier(0.22, 0.8, 0.24, 1);
+    }
+    body.all-lit .progress-fill {
+      background:
+        repeating-linear-gradient(115deg, #ffb347 0 10px, #ffe6a6 10px 20px);
+      background-size: 22px 100%;
+      animation: stripeDrift 1.6s linear infinite;
+    }
+    @keyframes stripeDrift { to { background-position: 22px 0; } }
+
+    /* ---------- Droid ---------- */
+    .droid {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-width: 0;
+    }
+    .droid::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 22px;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(238, 96, 24, 0.18), transparent 66%);
+      filter: blur(6px);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .bubble {
+      position: relative;
+      z-index: 2;
+      width: min(248px, 100%);
+      padding: 11px 14px;
+      border: 1px solid rgba(43, 26, 19, 0.10);
+      border-radius: 14px;
+      background: linear-gradient(180deg, #fffaf0, #f5e7d1);
+      color: var(--ink);
+      font-size: 0.82rem;
+      line-height: 1.45;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+    }
+    .bubble::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -7px;
+      width: 13px;
+      height: 13px;
+      background: #f7ead6;
+      border-right: 1px solid rgba(43, 26, 19, 0.10);
+      border-bottom: 1px solid rgba(43, 26, 19, 0.10);
+      transform: translateX(-50%) rotate(45deg);
+      border-bottom-right-radius: 3px;
+    }
+    .bubble.pop { animation: bubblePop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes bubblePop {
+      0% { transform: scale(0.94); }
+      60% { transform: scale(1.025); }
+      100% { transform: scale(1); }
+    }
+
+    .droid-svg {
+      display: block;
+      width: clamp(142px, 19vw, 216px);
+      height: auto;
+      margin-top: -2px;
+      overflow: visible;
+      filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.35));
+    }
+    .droid-name {
+      margin-top: -2px;
+      color: rgba(255, 246, 228, 0.48);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .droid-float {
+      animation: droidBob 5.2s ease-in-out infinite;
+      transform-box: view-box;
+      transform-origin: 115px 250px;
+    }
+    @keyframes droidBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .droid-wave {
+      animation: droidWave 3.7s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: 6% 92%;
+    }
+    @keyframes droidWave {
+      0%, 52%, 100% { transform: rotate(0deg); }
+      62% { transform: rotate(13deg); }
+      72% { transform: rotate(-4deg); }
+      82% { transform: rotate(9deg); }
+    }
+    .droid-eye { animation: eyeGlow 4.6s ease-in-out infinite; }
+    @keyframes eyeGlow {
+      0%, 100% { opacity: 0.92; }
+      48% { opacity: 1; }
+      50% { opacity: 0.72; }
+      52% { opacity: 1; }
+    }
+    .steam {
+      animation: steamRise 3.4s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center bottom;
+    }
+    .steam.s2 { animation-delay: 1.1s; }
+    @keyframes steamRise {
+      0% { opacity: 0; transform: translateY(3px) scale(0.9); }
+      35% { opacity: 0.55; }
+      100% { opacity: 0; transform: translateY(-9px) scale(1.08); }
+    }
+
+    /* ---------- String lights ---------- */
+    .garland {
+      position: relative;
+      margin: clamp(16px, 3vw, 30px) 0 clamp(-28px, -2vw, -10px);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .garland svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+    .bulb {
+      animation: bulbTwinkle 3.4s ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes bulbTwinkle {
+      0%, 100% { opacity: 1; }
+      32% { opacity: 0.34; }
+      47% { opacity: 0.95; }
+      60% { opacity: 0.52; }
+    }
+
+    /* ---------- Village ---------- */
+    .scene {
+      position: relative;
+      padding-top: clamp(4px, 1vw, 12px);
+      padding-bottom: clamp(8px, 1.4vw, 16px);
+    }
+    .scene::before {
+      content: "";
+      position: absolute;
+      left: -8%;
+      right: -8%;
+      bottom: -34px;
+      height: 128px;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(58% 88% at 50% 100%, rgba(239, 247, 255, 0.30), transparent 70%),
+        radial-gradient(34% 74% at 16% 100%, rgba(210, 227, 247, 0.25), transparent 70%),
+        radial-gradient(30% 68% at 84% 100%, rgba(210, 227, 247, 0.22), transparent 70%);
+      filter: blur(9px);
+    }
+
+    .snowfield {
+      position: absolute;
+      left: -7%;
+      right: -7%;
+      bottom: -26px;
+      z-index: 1;
+      height: clamp(110px, 14vw, 166px);
+      pointer-events: none;
+      opacity: 0.96;
+      filter: blur(0.4px);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 68%, transparent 100%);
+    }
+    .snowfield svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .village {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: clamp(6px, 1.1vw, 16px);
+      align-items: end;
+    }
+
+    .house {
+      --off: 0px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transform: translateY(var(--off));
+      animation: houseFade 0.55s ease backwards;
+      animation-delay: calc(var(--i) * 0.055s + 0.12s);
+    }
+    .house:nth-child(2n) { --off: -7px; }
+    .house:nth-child(3n) { --off: 4px; }
+    .house:nth-child(6n) { --off: -3px; }
+    @keyframes houseFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .house-scene {
+      position: relative;
+      display: block;
+      width: 100%;
+    }
+    .house-scene::before {
+      content: "";
+      position: absolute;
+      left: -7%;
+      right: -7%;
+      bottom: 3.5%;
+      height: 12%;
+      z-index: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 50% 50% at 50% 50%,
+        #f2f9ff 0%,
+        #e4effb 48%,
+        rgba(214, 231, 249, 0.72) 66%,
+        rgba(208, 226, 247, 0) 82%
+      );
+      filter: blur(2px);
+    }
+
+    .house-art {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      filter: drop-shadow(0 13px 16px rgba(0, 0, 0, 0.34));
+      transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.42s ease;
+      animation: houseIn 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+      animation-delay: calc(var(--i) * 0.055s + 0.12s);
+    }
+    @keyframes houseIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .house:focus-visible {
+      outline: 2px dashed var(--gold);
+      outline-offset: 5px;
+      border-radius: 14px;
+    }
+
+    .house .glass {
+      fill: #37241d;
+      transition: fill 0.55s ease, filter 0.55s ease;
+    }
+    .house .house-glow {
+      opacity: 0;
+      transition: opacity 1.1s ease;
+    }
+    .house.lit .house-glow { opacity: 0.9; }
+    .house.lit .glass {
+      fill: #ffd488;
+      filter: drop-shadow(0 0 4px rgba(255, 191, 93, 0.85));
+    }
+    .house.lit .window-frame { stroke: #ffe2a7; }
+
+    @media (hover: hover) {
+      .house:hover .house-art {
+        transform: translateY(-7px) rotate(-0.8deg);
+        filter: drop-shadow(0 20px 22px rgba(0, 0, 0, 0.40)) drop-shadow(0 0 18px rgba(255, 190, 100, 0.18));
+      }
+      .house:not(.lit):hover .glass { fill: #a9724c; }
+      .house:hover .house-sign { transform: translateY(-1px); border-color: rgba(255, 207, 122, 0.5); }
+    }
+    .house:active .house-art { transform: translateY(-1px) scale(0.985); }
+
+    .house-sign {
+      position: relative;
+      max-width: 100%;
+      margin-top: -3px;
+      padding: 4px 10px;
+      overflow: hidden;
+      border: 1px solid #8a5b37;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #6b4226, #4a2c1a);
+      box-shadow:
+        0 4px 9px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      color: #ffe8c3;
+      font-family: var(--mono);
+      font-size: clamp(0.5rem, 0.82vw, 0.66rem);
+      letter-spacing: 0.075em;
+      line-height: 1.2;
+      text-transform: uppercase;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      transition: transform 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .house-sign::before,
+    .house-sign::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background: rgba(255, 236, 196, 0.35);
+      transform: translateY(-50%);
+    }
+    .house-sign::before { left: 4px; }
+    .house-sign::after { right: 4px; }
+    .house.lit .house-sign {
+      color: #fff3d5;
+      border-color: rgba(255, 207, 122, 0.58);
+      box-shadow:
+        0 0 18px rgba(255, 180, 90, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .cane {
+      position: absolute;
+      right: 8%;
+      bottom: 7%;
+      width: 14%;
+      max-width: 46px;
+      height: auto;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px) scale(0.35) rotate(9deg);
+      transform-origin: 50% 92%;
+      filter: drop-shadow(0 6px 7px rgba(0, 0, 0, 0.34));
+      transition: opacity 0.3s ease, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .house.lit .cane {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotate(0deg);
+    }
+
+    /* little shake when you tap an already-lit house */
+    .house.nudge .house-art { animation: houseNudge 0.42s ease; }
+    @keyframes houseNudge {
+      0%, 100% { transform: rotate(0); }
+      25% { transform: rotate(-1.4deg) translateY(-2px); }
+      60% { transform: rotate(1.2deg) translateY(-1px); }
+    }
+
+    /* ---------- Celebration ---------- */
+    .celebration {
+      position: relative;
+      z-index: 3;
+      width: min(760px, 100%);
+      margin: clamp(16px, 2.4vw, 26px) auto 0;
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 6px 16px;
+      border: 1px solid rgba(255, 207, 122, 0.44);
+      border-radius: 18px;
+      background: linear-gradient(155deg, rgba(61, 34, 24, 0.93), rgba(31, 18, 20, 0.96));
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.40),
+        0 0 46px rgba(238, 96, 24, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+    .celebration[hidden] { display: none; }
+    .celebration.open { animation: celebrationIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    @keyframes celebrationIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .celebration-cane {
+      width: 30px;
+      height: auto;
+      filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.35));
+    }
+    .celebration h2 {
+      color: var(--gold);
+      font-family: var(--serif);
+      font-size: clamp(1.15rem, 2.4vw, 1.42rem);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+    .celebration p {
+      margin-top: 3px;
+      color: #e7d5bd;
+      font-size: 0.81rem;
+      line-height: 1.45;
+    }
+    .replay {
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 224, 160, 0.38);
+      border-radius: 10px;
+      background: linear-gradient(180deg, #f07528, #d95312);
+      color: #fff8ea;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.055em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.23);
+      transition: transform 0.2s ease, filter 0.2s ease;
+      white-space: nowrap;
+    }
+    .replay:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .replay:active { transform: translateY(0); }
+    .replay:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+    /* ---------- Effects layer ---------- */
+    #fx {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .sparkle {
+      position: fixed;
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      background: var(--spark, #ffd078);
+      animation: sparkleFly 0.85s ease-out forwards;
+    }
+    @keyframes sparkleFly {
+      0% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0); }
+      100% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, -50px)) scale(0.1) rotate(160deg); }
+    }
+    .confetti {
+      position: fixed;
+      top: -6vh;
+      width: 8px;
+      height: 13px;
+      border-radius: 2px;
+      background: var(--confetti, #e05a52);
+      opacity: 0;
+      animation: confettiFall var(--fall, 4s) cubic-bezier(0.25, 0.5, 0.6, 1) forwards;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes confettiFall {
+      0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0); }
+      8% { opacity: 1; }
+      100% { opacity: 0.75; transform: translate3d(var(--sway, 40px), 116vh, 0) rotate(var(--spin, 420deg)); }
+    }
+
+    /* ---------- Footer ---------- */
+    .footer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px 24px;
+      flex-wrap: wrap;
+      margin-top: clamp(28px, 5vw, 52px);
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 219, 166, 0.12);
+      color: rgba(255, 246, 228, 0.47);
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.6;
+      letter-spacing: 0.02em;
+    }
+    .footer a { color: rgba(255, 208, 120, 0.82); text-decoration: none; }
+    .footer a:hover { color: var(--gold); text-decoration: underline; }
+    .footer .droid-mark { color: var(--orange); }
+
+    .noscript {
+      position: relative;
+      z-index: 3;
+      max-width: 560px;
+      margin: 22px auto 0;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(20, 20, 40, 0.8);
+      color: var(--cream-soft);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1040px) {
+      .hero { grid-template-columns: minmax(0, 1fr) minmax(190px, 240px); }
+      .village { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2vw, 24px) clamp(8px, 2vw, 18px); }
+      .house:nth-child(2n) { --off: -5px; }
+      .house:nth-child(3n) { --off: 5px; }
+      .house:nth-child(6n) { --off: 0px; }
+      .house-sign { font-size: 0.62rem; }
+    }
+
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+      .droid {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 12px;
+        margin-top: 2px;
+        padding-left: 2px;
+      }
+      .droid::before { left: 74px; bottom: 0; width: 170px; height: 170px; }
+      .droid-svg { order: -1; width: 112px; flex: none; margin: 0; }
+      .bubble {
+        order: 1;
+        width: auto;
+        max-width: 310px;
+        text-align: left;
+        font-size: 0.79rem;
+        padding: 9px 12px;
+      }
+      .bubble::after {
+        left: -6px;
+        bottom: auto;
+        top: 50%;
+        transform: translateY(-50%) rotate(45deg);
+        border: 0;
+        border-left: 1px solid rgba(43, 26, 19, 0.10);
+        border-bottom: 1px solid rgba(43, 26, 19, 0.10);
+        border-radius: 0 0 0 3px;
+      }
+      .droid-name { display: none; }
+      .hud { max-width: none; }
+      .village { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .garland { margin-bottom: -14px; }
+    }
+
+    @media (max-width: 600px) {
+      body { font-size: 16px; }
+      .page { padding-left: 14px; padding-right: 14px; }
+      .village {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 4px;
+      }
+      .house:nth-child(2n) { --off: -3px; }
+      .house:nth-child(3n) { --off: 3px; }
+      .house:nth-child(6n) { --off: 1px; }
+      .house-sign {
+        padding: 4px 8px;
+        font-size: clamp(0.5rem, 2.1vw, 0.6rem);
+        letter-spacing: 0.04em;
+      }
+      .hud-count { font-size: 11px; letter-spacing: 0.075em; }
+      .hud-count strong { font-size: 1.65rem; }
+      .cane-label { display: none; }
+      .cane-tally { gap: 1px; }
+      .cane-tally li { width: 15px; }
+      .cane-tally svg { width: 13px; height: 22px; }
+      .hud-top { gap: 8px; }
+      .garland { margin-top: 14px; margin-bottom: -6px; }
+      .celebration {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px 12px;
+        margin-top: 16px;
+        padding: 14px;
+      }
+      .celebration-cane { display: none; }
+      .celebration h2 { font-size: 1.1rem; }
+      .celebration p { font-size: 0.76rem; }
+      .replay { padding: 9px 11px; font-size: 10px; }
+      .moon { opacity: 0.7; }
+    }
+
+    @media (max-width: 380px) {
+      .eyebrow { font-size: 9.5px; letter-spacing: 0.12em; }
+      .village { gap: 8px 2px; }
+      .replay { grid-column: 1 / -1; width: 100%; text-align: center; }
+      .celebration { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* ---------- Reduced motion ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .star,
+      .bulb,
+      .droid-float,
+      .droid-wave,
+      .droid-eye,
+      .steam,
+      .house-glow,
+      .cane,
+      .house,
+      .house-art,
+      .bubble,
+      .celebration,
+      .progress-fill {
+        animation: none !important;
+        transition: none !important;
+      }
+      .house, .house-art { opacity: 1 !important; }
+      .house.lit .cane { opacity: 1; transform: none; }
+      .confetti { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" id="stars" aria-hidden="true"></div>
+  <div class="moon" aria-hidden="true"></div>
+  <canvas id="snowfall" aria-hidden="true"></canvas>
+  <div class="warmth" aria-hidden="true"></div>
+
+  <div class="page">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">
+          <span class="dot" aria-hidden="true"></span>
+          <span>12 Days of Guildmas</span>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>Stop O</span>
+        </p>
+        <h1>Gingerbread <span class="gilded">Village</span></h1>
+        <p class="lede">
+          Six little houses are waiting in the snow. <strong>Click a house</strong> to warm its windows
+          and plant a candy cane. Light every one and the whole street glows.
+        </p>
+
+        <div class="hud">
+          <div class="hud-top">
+            <p class="hud-count" role="status" aria-live="polite" aria-atomic="true">
+              Houses lit: <strong id="litCount">0</strong> / <span class="total" id="houseTotal">6</span>
+            </p>
+            <div class="cane-meter">
+              <span class="cane-label">Candy canes</span>
+              <ul class="cane-tally" id="caneTally" aria-hidden="true"></ul>
+            </div>
+          </div>
+          <div class="progress" aria-hidden="true">
+            <span class="progress-fill" id="progressFill"></span>
+          </div>
+          <p class="sr-only" id="caneStatus">Candy canes collected: 0 of 6.</p>
+        </div>
+      </div>
+
+      <div class="droid">
+        <p class="bubble" id="droidBubble">Tap a house. I’ll handle the twinkle.</p>
+        <svg class="droid-svg" viewBox="0 0 230 270" role="img" aria-label="Droid, a small cream robot with a Santa hat, waving beside a mug of cocoa">
+          <defs>
+            <linearGradient id="droid-shell" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fffaf0"/>
+              <stop offset="0.72" stop-color="#f1e4ce"/>
+              <stop offset="1" stop-color="#dfcfb6"/>
+            </linearGradient>
+            <linearGradient id="droid-hat" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#d64b54"/>
+              <stop offset="1" stop-color="#b23642"/>
+            </linearGradient>
+            <radialGradient id="droid-visor" cx="0.5" cy="0.35" r="0.8">
+              <stop offset="0" stop-color="#332421"/>
+              <stop offset="1" stop-color="#150e0d"/>
+            </radialGradient>
+            <filter id="droid-glow" x="-120%" y="-120%" width="340%" height="340%">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+
+          <ellipse cx="115" cy="253" rx="58" ry="10" fill="#04060f" opacity="0.48"/>
+
+          <g class="droid-float">
+            <!-- legs -->
+            <rect x="86" y="202" width="22" height="36" rx="10" fill="#eadbc4" stroke="#3a2a22" stroke-width="3"/>
+            <rect x="122" y="202" width="22" height="36" rx="10" fill="#eadbc4" stroke="#3a2a22" stroke-width="3"/>
+            <rect x="82" y="230" width="30" height="15" rx="7" fill="#b7793d" stroke="#3a2a22" stroke-width="2.6"/>
+            <rect x="118" y="230" width="30" height="15" rx="7" fill="#b7793d" stroke="#3a2a22" stroke-width="2.6"/>
+
+            <!-- body -->
+            <rect x="61" y="126" width="108" height="84" rx="29" fill="url(#droid-shell)" stroke="#3a2a22" stroke-width="3"/>
+            <rect x="82" y="147" width="66" height="45" rx="13" fill="#241916" stroke="#3a2a22" stroke-width="2"/>
+            <path d="M115 153 l4.6 12.4 12.4 4.6 -12.4 4.6 -4.6 12.4 -4.6 -12.4 -12.4 -4.6 12.4 -4.6 z" fill="#ee6018" filter="url(#droid-glow)"/>
+            <circle cx="160" cy="137" r="4" fill="#8fcfb4"/>
+            <circle cx="172" cy="137" r="3" fill="#ffd078"/>
+
+            <!-- scarf -->
+            <path d="M68 132 q47 20 94 0 l3 15 q-50 23 -100 0 z" fill="#b93f4d"/>
+            <path d="M154 143 q15 4 17 16 l-5 14 q-9 -10 -17 -12 z" fill="#a93645"/>
+            <path d="M149 158 l17 2" stroke="#f6e3c8" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+
+            <!-- mug-holding arm -->
+            <path d="M69 150 C 51 160 45 176 48 192" fill="none" stroke="#eadbc4" stroke-width="14" stroke-linecap="round"/>
+            <path d="M69 150 C 51 160 45 176 48 192" fill="none" stroke="#3a2a22" stroke-width="3" stroke-linecap="round" opacity="0.22"/>
+
+            <!-- wave arm -->
+            <g class="droid-wave">
+              <path d="M161 150 C 181 148 191 132 190 112" fill="none" stroke="#eadbc4" stroke-width="14" stroke-linecap="round"/>
+              <circle cx="190" cy="105" r="10.5" fill="#ee6018" stroke="#3a2a22" stroke-width="2.4"/>
+              <path d="M185 103 q5 -5 10 0" fill="none" stroke="#ffd6b0" stroke-width="2.2" stroke-linecap="round"/>
+            </g>
+
+            <!-- cocoa mug -->
+            <g>
+              <rect x="27" y="184" width="32" height="29" rx="7" fill="#c74468" stroke="#3a2a22" stroke-width="2.4"/>
+              <path d="M59 190 q12 0 12 8 t-12 8" fill="none" stroke="#3a2a22" stroke-width="3"/>
+              <path d="M31 192 h24" stroke="#f9ecd9" stroke-width="5" stroke-linecap="round"/>
+              <path d="M31 202 h24" stroke="#f9ecd9" stroke-width="5" stroke-linecap="round"/>
+              <ellipse cx="43" cy="185" rx="14" ry="4" fill="#5a3221" stroke="#3a2a22" stroke-width="2"/>
+              <path class="steam" d="M39 178 q-5 -7 0 -13 q5 -6 0 -12" fill="none" stroke="#f6e9d7" stroke-width="2.4" stroke-linecap="round" opacity="0.5"/>
+              <path class="steam s2" d="M50 176 q-4 -6 0 -11 q4 -5 0 -9" fill="none" stroke="#f6e9d7" stroke-width="2.2" stroke-linecap="round" opacity="0.4"/>
+            </g>
+
+            <!-- head -->
+            <rect x="66" y="62" width="98" height="68" rx="24" fill="url(#droid-shell)" stroke="#3a2a22" stroke-width="3"/>
+            <rect x="79" y="79" width="72" height="31" rx="15.5" fill="url(#droid-visor)" stroke="#3a2a22" stroke-width="2"/>
+            <circle class="droid-eye" cx="101" cy="94.5" r="5.2" fill="#ffd078" filter="url(#droid-glow)"/>
+            <circle class="droid-eye" cx="129" cy="94.5" r="5.2" fill="#ffd078" filter="url(#droid-glow)"/>
+            <path d="M108 116 q7 5 14 0" fill="none" stroke="#4a352e" stroke-width="2.4" stroke-linecap="round"/>
+            <rect x="57" y="86" width="9" height="21" rx="4.5" fill="#ee6018" stroke="#3a2a22" stroke-width="2"/>
+            <rect x="164" y="86" width="9" height="21" rx="4.5" fill="#ee6018" stroke="#3a2a22" stroke-width="2"/>
+
+            <!-- antenna -->
+            <path d="M77 66 q-9 -14 -10 -28" fill="none" stroke="#3a2a22" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="66" cy="34" r="6.5" fill="#ee6018" filter="url(#droid-glow)"/>
+
+            <!-- santa hat -->
+            <path d="M67 68 C 69 40 102 22 140 27 C 158 30 168 42 179 49 C 166 47 158 53 152 61 C 134 45 100 48 67 68 Z" fill="url(#droid-hat)" stroke="#3a2a22" stroke-width="2.6"/>
+            <path d="M62 60 q53 -13 108 0 l-5 15 q-49 -11 -98 0 z" fill="#fff7e7" stroke="#3a2a22" stroke-width="2.6"/>
+            <circle cx="179" cy="51" r="9" fill="#fff7e7" stroke="#3a2a22" stroke-width="2.4"/>
+            <path d="M80 56 q30 -13 58 -5" fill="none" stroke="#e46b6f" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+          </g>
+        </svg>
+        <p class="droid-name">Droid · village guide</p>
+      </div>
+    </header>
+
+    <main>
+      <div class="garland" aria-hidden="true">
+        <svg id="garlandSvg" viewBox="0 0 1200 150" preserveAspectRatio="xMidYMid meet" role="presentation" focusable="false"></svg>
+      </div>
+
+      <section class="scene" aria-labelledby="village-title">
+        <h2 class="sr-only" id="village-title">Gingerbread houses</h2>
+        <div class="village" id="village"></div>
+        <div class="snowfield" aria-hidden="true">
+          <svg viewBox="0 0 1200 170" preserveAspectRatio="none" role="presentation" focusable="false">
+            <defs>
+              <linearGradient id="snowfieldFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#f6fbff"/>
+                <stop offset="0.55" stop-color="#e5f0fc"/>
+                <stop offset="1" stop-color="#cbdcf1" stop-opacity="0.62"/>
+              </linearGradient>
+            </defs>
+            <path d="M0 62 C 130 34 250 76 372 56 C 508 34 620 82 760 58 C 888 36 1000 78 1104 56 C 1164 43 1190 48 1200 44 L1200 170 L0 170 Z"
+                  fill="url(#snowfieldFill)"/>
+            <path d="M0 102 C 140 78 268 112 402 96 C 545 78 656 116 796 98 C 930 82 1040 114 1200 90 L1200 170 L0 170 Z"
+                  fill="#fbfdff" opacity="0.62"/>
+            <path d="M0 132 C 190 114 312 140 468 128 C 616 116 738 144 896 131 C 1030 120 1130 138 1200 128 L1200 170 L0 170 Z"
+                  fill="#ffffff" opacity="0.55"/>
+          </svg>
+        </div>
+      </section>
+    </main>
+
+    <div class="celebration" id="celebration" role="status" aria-live="polite" aria-atomic="true" hidden>
+      <svg class="celebration-cane" viewBox="0 0 56 92" aria-hidden="true">
+        <path d="M16 82V36a12 12 0 0 1 24 0v8" fill="none" stroke="#fffaf0" stroke-width="11" stroke-linecap="round"/>
+        <path d="M16 82V36a12 12 0 0 1 24 0v8" fill="none" stroke="#d9484f" stroke-width="11" stroke-linecap="round" stroke-dasharray="7 7"/>
+        <path d="M20 80V37a8 8 0 0 1 7-8" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h2>All six houses are lit.</h2>
+        <p>The village is aglow, and a candy cane stands by every door. Merry Guildmas from the workshop.</p>
+      </div>
+      <button class="replay" id="replay" type="button">Light them again</button>
+    </div>
+
+    <footer class="footer">
+      <p>Built with <span class="droid-mark">Factory Droid</span> for Guildmas · Stop O.</p>
+      <p><a href="https://github.com/Netw0rk53/guildmas-elf-report">guildmas-elf-report</a> · self-contained, no dependencies</p>
+    </footer>
+
+    <noscript>
+      <p class="noscript">This village needs JavaScript for the snow, the lights, and the candy cane hunt.</p>
+    </noscript>
+  </div>
+
+  <div id="fx" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ============================================================
+         Village data
+         ============================================================ */
+      const HOUSES = [
+        {
+          name: "Candy Cane Cottage",
+          wall: "#b56f3c", wallDark: "#8b4b28", roof: "#f8efdd", roofTop: "#fffaf0",
+          door: "#c24a42", trim: "#f8e8cf", accent: "#e05a52",
+          deco: "peppermint", topper: "star", chimney: true, peak: 42
+        },
+        {
+          name: "Cocoa Corner",
+          wall: "#8a4c2b", wallDark: "#68351d", roof: "#e6f5ed", roofTop: "#f5fcf8",
+          door: "#53331f", trim: "#f7ead4", accent: "#8fcfb4",
+          deco: "gumdrops", topper: "peppermint", chimney: true, peak: 50
+        },
+        {
+          name: "Peppermint Post",
+          wall: "#c37b45", wallDark: "#9a572b", roof: "#ffeaf0", roofTop: "#fff6f8",
+          door: "#3f6f60", trim: "#fbe9cd", accent: "#d95561",
+          deco: "buttons", topper: "star", chimney: false, peak: 37
+        },
+        {
+          name: "Icing-on-Top Inn",
+          wall: "#a25d33", wallDark: "#7c4223", roof: "#f4f1ff", roofTop: "#fdfbff",
+          door: "#40598a", trim: "#f7e5c9", accent: "#f0a330",
+          deco: "sprinkles", topper: "snow", chimney: true, peak: 45
+        },
+        {
+          name: "Gumdrop Garage",
+          wall: "#7f4729", wallDark: "#5e321c", roof: "#fdf2d6", roofTop: "#fff9e9",
+          door: "#ad453d", trim: "#f6e1c1", accent: "#79b7a1",
+          deco: "gumdrops", topper: "star", chimney: true, peak: 52
+        },
+        {
+          name: "Snowflake Studio",
+          wall: "#96562f", wallDark: "#743d20", roof: "#eaf4ff", roofTop: "#f7fbff",
+          door: "#4c6e99", trim: "#f8e8cd", accent: "#8fc7e8",
+          deco: "snowflakes", topper: "star", chimney: false, peak: 47
+        }
+      ];
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const $ = (sel, root) => (root || document).querySelector(sel);
+
+      /* ============================================================
+         Candy SVG helpers
+         ============================================================ */
+      function peppermint(x, y, scale, rotation) {
+        const s = scale || 1;
+        const r = rotation || 0;
+        return `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">
+          <circle r="10" fill="#fffcF2" stroke="rgba(120,78,44,0.25)" stroke-width="1"/>
+          <g fill="none" stroke="#d9484f" stroke-width="2.6" stroke-linecap="round">
+            <path d="M0 0c0-5 4-7 7-4"/>
+            <path d="M0 0c5 0 7 4 4 7"/>
+            <path d="M0 0c0 5-4 7-7 4"/>
+            <path d="M0 0c-5 0-7-4-4-7"/>
+          </g>
+          <circle r="1.7" fill="#e88a86"/>
+        </g>`;
+      }
+
+      function gumdrop(x, y, color, scale) {
+        const s = scale || 1;
+        return `<g transform="translate(${x} ${y}) scale(${s})">
+          <path d="M-6 4v-1.5a6 6 0 0 1 12 0V4z" fill="${color}" stroke="rgba(90,54,28,0.32)" stroke-width="1"/>
+          <circle cx="-2.4" cy="-0.4" r="0.8" fill="rgba(255,255,255,0.65)"/>
+          <circle cx="2" cy="1.2" r="0.7" fill="rgba(255,255,255,0.5)"/>
+        </g>`;
+      }
+
+      function tinyStar(x, y, scale, color) {
+        return `<g transform="translate(${x} ${y}) scale(${scale || 1})">
+          <path d="M0-9l2.5 5.6 6 .7-4.5 4.1 1.2 6-5.2-3-5.2 3 1.2-6-4.5-4.1 6-.7z"
+                fill="${color || "#f6c667"}" stroke="#c58f35" stroke-width="0.9" stroke-linejoin="round"/>
+          <circle cx="-1.5" cy="-1.5" r="1" fill="rgba(255,255,255,0.6)"/>
+        </g>`;
+      }
+
+      function snowflake(x, y, scale, opacity) {
+        return `<g transform="translate(${x} ${y}) scale(${scale || 1})" opacity="${opacity || 0.85}">
+          <g stroke="#f7fbff" stroke-width="1.8" stroke-linecap="round">
+            <path d="M0-7v14"/><path d="M-6 3.5l12-7"/><path d="M-6-3.5l12 7"/>
+            <path d="M-2-5.7l2 1.7 2-1.7"/><path d="M-2 5.7l2-1.7 2 1.7"/>
+          </g>
+        </g>`;
+      }
+
+      function candyButton(x, y, color) {
+        return `<g transform="translate(${x} ${y})">
+          <circle r="3.3" fill="${color}" stroke="rgba(70,40,22,0.35)" stroke-width="0.8"/>
+          <circle cx="-1" cy="-1" r="0.9" fill="rgba(255,255,255,0.62)"/>
+        </g>`;
+      }
+
+      function roofDecor(h) {
+        const dabs = (x, y) => `<circle cx="${x}" cy="${y}" r="13" fill="${h.roof}" opacity="0.9"/>`;
+        switch (h.deco) {
+          case "peppermint":
+            return dabs(78, 98) + peppermint(78, 98, 1.15) +
+                   dabs(162, 98) + peppermint(162, 98, 1.05, 12);
+          case "gumdrops":
+            return gumdrop(68, 102, h.accent, 1.25) +
+                   gumdrop(88, 82, "#f0a330", 1.1) +
+                   gumdrop(152, 82, h.accent, 1.1) +
+                   gumdrop(172, 102, "#f0a330", 1.2);
+          case "buttons":
+            return candyButton(76, 100, h.accent) +
+                   candyButton(92, 84, "#f0a330") +
+                   candyButton(110, 70, h.accent) +
+                   candyButton(130, 70, "#f0a330") +
+                   candyButton(148, 84, h.accent) +
+                   candyButton(164, 100, "#f0a330");
+          case "sprinkles":
+            return [
+              [74, 100, 24, h.accent], [90, 88, -18, "#f0a330"], [108, 74, 12, "#8fcfb4"],
+              [132, 74, -26, h.accent], [150, 88, 18, "#f0a330"], [166, 100, 28, "#8fcfb4"]
+            ].map(s => `<rect x="${s[0] - 4}" y="${s[1] - 1.4}" width="8" height="2.8" rx="1.4"
+                        fill="${s[3]}" transform="rotate(${s[2]} ${s[0]} ${s[1]})"/>`).join("");
+          case "snowflakes":
+            return snowflake(78, 92, 0.9, 0.8) +
+                   snowflake(162, 92, 0.8, 0.72) +
+                   snowflake(120, 69, 0.62, 0.6);
+          default:
+            return "";
+        }
+      }
+
+      function topper(h) {
+        if (h.topper === "star") {
+          return `<path d="M120 ${h.peak} V${h.peak - 16}" stroke="#8a5330" stroke-width="3" stroke-linecap="round"/>
+                  ${tinyStar(120, h.peak - 25, 1.2, "#ffd078")}`;
+        }
+        if (h.topper === "peppermint") {
+          return `<path d="M120 ${h.peak} V${h.peak - 12}" stroke="#8a5330" stroke-width="3" stroke-linecap="round"/>
+                  ${peppermint(120, h.peak - 22, 1.05, 20)}`;
+        }
+        if (h.topper === "snow") {
+          return `<path d="M120 ${h.peak} V${h.peak - 13}" stroke="#8a5330" stroke-width="3" stroke-linecap="round"/>
+                  ${snowflake(120, h.peak - 23, 0.85, 0.95)}`;
+        }
+        return "";
+      }
+
+      function houseSVG(h, i) {
+        const id = "house-" + (i + 1);
+        const peak = h.peak;
+
+        /* Gumdrop trim under the icing eave */
+        const eaveDrops = [44, 73, 102, 131, 160, 189].map((x, j) => {
+          const colors = [h.accent, "#f0a330", "#8fcfb4", "#f0a330", h.accent, "#f0a330"];
+          return gumdrop(x, 132, colors[j], 0.95);
+        }).join("");
+
+        /* Cookie speckles */
+        const speckles = [
+          [66, 128], [79, 139], [58, 152], [184, 136], [176, 156], [64, 174],
+          [176, 178], [94, 131], [148, 190], [86, 196], [150, 206], [68, 206]
+        ].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="1.1" fill="#5d321b" opacity="0.26"/>`).join("");
+
+        /* Chimney, drawn behind the roof so its base is swallowed by icing */
+        const chimney = h.chimney ? `
+          <g>
+            <rect x="154" y="54" width="25" height="48" rx="3" fill="${h.wallDark}" stroke="#5a311b" stroke-width="2"/>
+            <path d="M152 56 h29" stroke="rgba(255,255,255,0.16)" stroke-width="3"/>
+            <rect x="148" y="48" width="37" height="10" rx="4" fill="${h.roof}" stroke="#d8c4a3" stroke-width="1.5"/>
+            <path d="M152 50 q8 -7 15 0 q7 -5 13 0" fill="#fffaf0" opacity="0.75"/>
+            <circle cx="167" cy="38" r="5" fill="#dfe8f6" opacity="0.16"/>
+            <circle cx="176" cy="26" r="7" fill="#dfe8f6" opacity="0.13"/>
+            <circle cx="163" cy="14" r="9" fill="#dfe8f6" opacity="0.10"/>
+          </g>` : "";
+
+        /* Icing drips along the roof edge */
+        let drips = "";
+        for (let x = 34; x <= 206; x += 17) {
+          drips += `<circle cx="${x}" cy="121" r="8.6" fill="${h.roof}"/>`;
+        }
+
+        return `
+        <svg class="house-art" viewBox="0 0 240 252" role="presentation" focusable="false" aria-hidden="true">
+          <defs>
+            <linearGradient id="${id}-wall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="${h.wall}"/>
+              <stop offset="1" stop-color="${h.wallDark}"/>
+            </linearGradient>
+            <linearGradient id="${id}-roof" x1="0" y1="0" x2="0.2" y2="1">
+              <stop offset="0" stop-color="${h.roofTop}"/>
+              <stop offset="1" stop-color="${h.roof}"/>
+            </linearGradient>
+            <radialGradient id="${id}-warm">
+              <stop offset="0" stop-color="#ffd58a" stop-opacity="0.8"/>
+              <stop offset="0.55" stop-color="#ffb35c" stop-opacity="0.30"/>
+              <stop offset="1" stop-color="#ffb35c" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <ellipse cx="120" cy="232" rx="107" ry="15" fill="#e8f2ff" opacity="0.82"/>
+          <ellipse cx="120" cy="228" rx="88" ry="10" fill="#ffffff" opacity="0.78"/>
+          <path d="M18 230 q18 -7 39 0 q21 6 39 0 q22 -7 42 0 q21 6 39 0 q20 -6 38 0 l-5 16 q-80 10 -150 2 z"
+                fill="#f4f9ff" opacity="0.72"/>
+
+          <ellipse class="house-glow" cx="120" cy="218" rx="88" ry="30" fill="url(#${id}-warm)"/>
+
+          ${chimney}
+
+          <!-- gingerbread body -->
+          <rect x="54" y="118" width="132" height="98" rx="9" fill="url(#${id}-wall)" stroke="#64361f" stroke-width="2"/>
+          <path d="M58 124 q6 5 0 10" stroke="rgba(255,238,205,0.20)" stroke-width="2" fill="none"/>
+          ${speckles}
+
+          <!-- windows -->
+          <g class="window-frame">
+            <rect x="66" y="146" width="34" height="35" rx="4" fill="${h.trim}" stroke="#7a4627" stroke-width="1.6"/>
+            <rect class="glass" x="70" y="150" width="26" height="27" rx="2.5"/>
+            <path d="M83 150v27M70 163.5h26" stroke="${h.trim}" stroke-width="2"/>
+            <rect x="63" y="181" width="40" height="4.5" rx="2.2" fill="${h.roof}"/>
+
+            <rect x="140" y="146" width="34" height="35" rx="4" fill="${h.trim}" stroke="#7a4627" stroke-width="1.6"/>
+            <rect class="glass" x="144" y="150" width="26" height="27" rx="2.5"/>
+            <path d="M157 150v27M144 163.5h26" stroke="${h.trim}" stroke-width="2"/>
+            <rect x="137" y="181" width="40" height="4.5" rx="2.2" fill="${h.roof}"/>
+          </g>
+
+          <!-- door -->
+          <path d="M103 216v-44a17 17 0 0 1 34 0v44z" fill="${h.door}" stroke="#48281a" stroke-width="2.2"/>
+          <path d="M108 216v-41a12 12 0 0 1 24 0v41" fill="none" stroke="${h.trim}" stroke-width="2" opacity="0.8"/>
+          <circle cx="130" cy="193" r="2.2" fill="#f7d78a"/>
+          <g transform="translate(120 178)">
+            <circle r="8" fill="none" stroke="#5f9a72" stroke-width="3.2"/>
+            <circle cx="-4" cy="-3" r="1.6" fill="#d9484f"/>
+            <circle cx="4" cy="-3" r="1.6" fill="#d9484f"/>
+            <circle cx="0" cy="4" r="1.6" fill="#d9484f"/>
+            <path d="M3 4l5 3M3 4l-1 5" stroke="#d9484f" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+
+          <!-- roof: gingerbread underlayer, icing shell, drips -->
+          <path d="M22 124 L120 ${peak} L218 124 Z" fill="${h.wallDark}" stroke="#5b311b" stroke-width="2"/>
+          <path d="M30 120 L120 ${peak + 8} L210 120 Z" fill="url(#${id}-roof)" stroke="#d9c6a6" stroke-width="1.2"/>
+          <path d="M120 ${peak + 8} L30 120 L30 128 L120 ${peak + 18} Z" fill="rgba(88,48,24,0.10)"/>
+          <path d="M120 ${peak + 8} L210 120 L210 128 L120 ${peak + 18} Z" fill="rgba(88,48,24,0.06)"/>
+          ${drips}
+          <path d="M120 ${peak + 8} L34 119" stroke="rgba(255,255,255,0.55)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M120 ${peak + 8} L206 119" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M120 ${peak + 12} l-6 8 q6 3 12 0 z" fill="#f9fbff" opacity="0.55"/>
+
+          ${roofDecor(h)}
+          ${eaveDrops}
+          ${topper(h)}
+
+          <!-- tiny candy cane weathervane over the door -->
+          <g transform="translate(120 138) scale(0.5)">
+            <path d="M-7 9V-3a5 5 0 0 1 10 0v4" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round"/>
+            <path d="M-7 9V-3a5 5 0 0 1 10 0v4" fill="none" stroke="#d9484f" stroke-width="5" stroke-linecap="round" stroke-dasharray="3.5 3.5"/>
+          </g>
+        </svg>
+        <svg class="cane" viewBox="0 0 56 92" aria-hidden="true" focusable="false">
+          <ellipse cx="28" cy="85" rx="17" ry="4.5" fill="#ffffff" opacity="0.72"/>
+          <path d="M16 82V36a12 12 0 0 1 24 0v8" fill="none" stroke="#fffaf0" stroke-width="11" stroke-linecap="round"/>
+          <path d="M16 82V36a12 12 0 0 1 24 0v8" fill="none" stroke="#d9484f" stroke-width="11" stroke-linecap="round" stroke-dasharray="7 7"/>
+          <path d="M20 80V37a8 8 0 0 1 7-8" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      /* ============================================================
+         Build the village
+         ============================================================ */
+      const village = $("#village");
+      const tally = $("#caneTally");
+      let litHouses = new Set();
+
+      function caneIcon() {
+        return `<svg viewBox="0 0 56 92" aria-hidden="true" focusable="false">
+          <path d="M16 82V36a12 12 0 0 1 24 0v8" fill="none" stroke="#fffaf0" stroke-width="11" stroke-linecap="round"/>
+          <path d="M16 82V36a12 12 0 0 1 24 0v8" fill="none" stroke="#d9484f" stroke-width="11" stroke-linecap="round" stroke-dasharray="7 7"/>
+        </svg>`;
+      }
+
+      HOUSES.forEach((house, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "house";
+        btn.style.setProperty("--i", index);
+        btn.setAttribute("aria-pressed", "false");
+        btn.setAttribute("aria-label", "Light the windows of " + house.name);
+        btn.innerHTML = `<span class="house-scene">${houseSVG(house, index)}</span>
+                         <span class="house-sign">${house.name}</span>`;
+        btn.addEventListener("click", () => lightHouse(index, btn));
+        village.appendChild(btn);
+
+        const item = document.createElement("li");
+        item.innerHTML = caneIcon();
+        tally.appendChild(item);
+      });
+
+      $("#houseTotal").textContent = HOUSES.length;
+
+      /* ============================================================
+         String lights
+         ============================================================ */
+      function buildGarland() {
+        const svg = $("#garlandSvg");
+        if (!svg) return;
+        const W = 1200;
+        const palette = ["#e05a52", "#ffd078", "#8fcfb4", "#8fb4ef", "#f0a0b8", "#ffb45e"];
+        const wires = [
+          { x0: -20, cx: 300, x1: 600, y0: 26, cy: 132, y1: 26 },
+          { x0: 600, cx: 900, x1: 1220, y0: 26, cy: 132, y1: 26 }
+        ];
+
+        let markup = `<path d="M-20 26 Q300 132 600 26 Q900 132 1220 26"
+          fill="none" stroke="#2c2442" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M-20 26 Q300 132 600 26 Q900 132 1220 26"
+          fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.8" stroke-linecap="round"/>`;
+
+        let bulbIndex = 0;
+        wires.forEach((wire) => {
+          const span = wire.x1 - wire.x0;
+          for (let x = wire.x0 + 22; x < wire.x1 - 8; x += 37) {
+            const t = (x - wire.x0) / span;
+            const y = Math.pow(1 - t, 2) * wire.y0 + 2 * (1 - t) * t * wire.cy + Math.pow(t, 2) * wire.y1;
+            const color = palette[bulbIndex % palette.length];
+            markup += `
+              <g class="bulb" style="--delay:${(bulbIndex * -0.27).toFixed(2)}s">
+                <line x1="${x}" y1="${y.toFixed(2)}" x2="${x}" y2="${(y + 7).toFixed(2)}" stroke="#1b1529" stroke-width="1.7"/>
+                <rect x="${(x - 3).toFixed(1)}" y="${(y + 5).toFixed(2)}" width="6" height="4" rx="1.4" fill="#2c2442"/>
+                <circle cx="${x}" cy="${(y + 15).toFixed(2)}" r="13" fill="${color}" opacity="0.13"/>
+                <circle cx="${x}" cy="${(y + 15).toFixed(2)}" r="7.4" fill="${color}" style="filter:drop-shadow(0 0 6px ${color})"/>
+                <circle cx="${(x - 2.2).toFixed(1)}" cy="${(y + 12.8).toFixed(2)}" r="2" fill="rgba(255,255,255,0.55)"/>
+              </g>`;
+            bulbIndex++;
+          }
+        });
+
+        svg.innerHTML = markup;
+      }
+
+      /* ============================================================
+         Stars
+         ============================================================ */
+      function buildStars() {
+        const holder = $("#stars");
+        const count = window.innerWidth < 640 ? 44 : 88;
+        let markup = "";
+        for (let i = 0; i < count; i++) {
+          const size = (Math.random() * 2.1 + 0.9).toFixed(1);
+          const top = (Math.random() * 90).toFixed(2);
+          const left = (Math.random() * 100).toFixed(2);
+          const dur = (Math.random() * 5 + 3.2).toFixed(2);
+          const delay = (Math.random() * -8).toFixed(2);
+          const opacity = (Math.random() * 0.45 + 0.18).toFixed(2);
+          markup += `<span class="star" style="width:${size}px;height:${size}px;top:${top}%;left:${left}%;--dur:${dur}s;--delay:${delay}s;opacity:${opacity}"></span>`;
+        }
+        holder.innerHTML = markup;
+      }
+
+      /* ============================================================
+         Snowfall
+         ============================================================ */
+      const canvas = $("#snowfall");
+      const ctx = canvas.getContext("2d");
+      let flakes = [];
+      let snowWidth = 0;
+      let snowHeight = 0;
+      let rafId = null;
+      let lastTime = 0;
+      let time = 0;
+
+      function makeFlake(initial) {
+        return {
+          x: Math.random() * snowWidth,
+          y: initial ? Math.random() * snowHeight : -12 - Math.random() * 40,
+          r: 0.8 + Math.random() * 2.3,
+          vy: 0.22 + Math.random() * 0.85,
+          drift: 0.18 + Math.random() * 0.55,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.28 + Math.random() * 0.62
+        };
+      }
+
+      function sizeSnow() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        snowWidth = window.innerWidth;
+        snowHeight = window.innerHeight;
+        canvas.width = Math.floor(snowWidth * dpr);
+        canvas.height = Math.floor(snowHeight * dpr);
+        canvas.style.width = snowWidth + "px";
+        canvas.style.height = snowHeight + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = Math.max(42, Math.min(150, Math.round(snowWidth / 10)));
+        flakes = Array.from({ length: count }, () => makeFlake(true));
+        if (reduceMotion.matches) drawSnowStatic();
+      }
+
+      function drawFlake(f) {
+        ctx.beginPath();
+        ctx.fillStyle = "rgba(255,255,255," + f.alpha.toFixed(2) + ")";
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawSnowStatic() {
+        ctx.clearRect(0, 0, snowWidth, snowHeight);
+        flakes.forEach(drawFlake);
+      }
+
+      function snowFrame(now) {
+        if (!lastTime) lastTime = now;
+        const delta = Math.min((now - lastTime) / 16.667, 3.2);
+        lastTime = now;
+        time += delta;
+
+        ctx.clearRect(0, 0, snowWidth, snowHeight);
+        for (const f of flakes) {
+          f.y += f.vy * delta;
+          f.x += (Math.sin(time * 0.008 + f.phase) * f.drift + 0.10) * delta;
+          if (f.y > snowHeight + 12) {
+            f.y = -14 - Math.random() * 30;
+            f.x = Math.random() * snowWidth;
+          }
+          if (f.x > snowWidth + 12) f.x = -10;
+          if (f.x < -12) f.x = snowWidth + 10;
+          drawFlake(f);
+        }
+        rafId = requestAnimationFrame(snowFrame);
+      }
+
+      function startSnow() {
+        if (rafId || reduceMotion.matches || document.hidden) return;
+        lastTime = 0;
+        rafId = requestAnimationFrame(snowFrame);
+      }
+
+      function stopSnow() {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = null;
+        lastTime = 0;
+      }
+
+      /* ============================================================
+         Game state
+         ============================================================ */
+      const droidLines = [
+        "Tap a house. I’ll handle the twinkle.",
+        "One window lit. The cocoa is on.",
+        "Two! A cozy start.",
+        "Halfway there. Keep tapping.",
+        "Four houses glowing. The street is waking up.",
+        "One more, and the whole village glows.",
+        "Every window lit. Now that’s a Guildmas."
+      ];
+
+      function updateHUD() {
+        const count = litHouses.size;
+        const total = HOUSES.length;
+        $("#litCount").textContent = count;
+        $("#progressFill").style.width = (count / total) * 100 + "%";
+        $("#caneStatus").textContent = "Candy canes collected: " + count + " of " + total + ".";
+
+        Array.from(tally.children).forEach((item, index) => {
+          item.classList.toggle("on", litHouses.has(index));
+        });
+
+        if (count === total) {
+          document.body.classList.add("all-lit");
+          const panel = $("#celebration");
+          if (panel.hidden) {
+            panel.hidden = false;
+            panel.classList.remove("open");
+            void panel.offsetWidth;
+            panel.classList.add("open");
+            celebrate();
+            requestAnimationFrame(() => {
+              const rect = panel.getBoundingClientRect();
+              if (rect.bottom > window.innerHeight || rect.top < 0) {
+                panel.scrollIntoView({
+                  behavior: reduceMotion.matches ? "auto" : "smooth",
+                  block: "nearest"
+                });
+              }
+            });
+          }
+        } else {
+          document.body.classList.remove("all-lit");
+          const panel = $("#celebration");
+          panel.hidden = true;
+          panel.classList.remove("open");
+        }
+      }
+
+      function say(message) {
+        const bubble = $("#droidBubble");
+        bubble.textContent = message;
+        bubble.classList.remove("pop");
+        void bubble.offsetWidth;
+        bubble.classList.add("pop");
+      }
+
+      function lightHouse(index, btn) {
+        if (litHouses.has(index)) {
+          btn.classList.remove("nudge");
+          void btn.offsetWidth;
+          btn.classList.add("nudge");
+          return;
+        }
+
+        litHouses.add(index);
+        btn.classList.add("lit");
+        btn.setAttribute("aria-pressed", "true");
+        btn.setAttribute("aria-label", HOUSES[index].name + ", lit");
+        spawnSparkles(btn);
+        updateHUD();
+        say(droidLines[Math.min(litHouses.size, droidLines.length - 1)]);
+      }
+
+      function resetVillage() {
+        litHouses.clear();
+        document.querySelectorAll(".house").forEach((btn, index) => {
+          btn.classList.remove("lit", "nudge");
+          btn.setAttribute("aria-pressed", "false");
+          btn.setAttribute("aria-label", "Light the windows of " + HOUSES[index].name);
+        });
+        updateHUD();
+        say("Fresh snow! Let’s light them all again.");
+      }
+
+      /* ============================================================
+         Sparkles + celebration confetti
+         ============================================================ */
+      function spawnSparkles(el) {
+        if (reduceMotion.matches) return;
+        const rect = el.getBoundingClientRect();
+        const fx = $("#fx");
+        const colors = ["#ffd078", "#e05a52", "#8fcfb4", "#fff6e4", "#f0a330"];
+        for (let i = 0; i < 10; i++) {
+          const s = document.createElement("span");
+          s.className = "sparkle";
+          s.style.left = rect.left + rect.width * (0.25 + Math.random() * 0.5) + "px";
+          s.style.top = rect.top + rect.height * (0.25 + Math.random() * 0.45) + "px";
+          s.style.setProperty("--dx", (Math.random() * 90 - 45).toFixed(0) + "px");
+          s.style.setProperty("--dy", (Math.random() * -70 - 15).toFixed(0) + "px");
+          s.style.setProperty("--spark", colors[i % colors.length]);
+          s.style.animationDelay = (Math.random() * 0.12).toFixed(2) + "s";
+          fx.appendChild(s);
+          window.setTimeout(() => s.remove(), 1100);
+        }
+      }
+
+      function celebrate() {
+        if (reduceMotion.matches) return;
+        const fx = $("#fx");
+        const colors = ["#e05a52", "#ffd078", "#8fcfb4", "#f0a0b8", "#fff6e4", "#f0a330"];
+        for (let i = 0; i < 46; i++) {
+          const c = document.createElement("span");
+          c.className = "confetti";
+          c.style.left = Math.random() * 100 + "vw";
+          c.style.setProperty("--confetti", colors[i % colors.length]);
+          c.style.setProperty("--delay", (Math.random() * 1.1).toFixed(2) + "s");
+          c.style.setProperty("--fall", (3.2 + Math.random() * 2.2).toFixed(2) + "s");
+          c.style.setProperty("--sway", (Math.random() * 160 - 80).toFixed(0) + "px");
+          c.style.setProperty("--spin", (Math.random() * 720 - 360).toFixed(0) + "deg");
+          c.style.borderRadius = Math.random() > 0.55 ? "50%" : "2px";
+          fx.appendChild(c);
+          window.setTimeout(() => c.remove(), 7200);
+        }
+      }
+
+      /* ============================================================
+         Wiring
+         ============================================================ */
+      $("#replay").addEventListener("click", resetVillage);
+
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(() => {
+          stopSnow();
+          sizeSnow();
+          startSnow();
+        }, 180);
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          stopSnow();
+        } else {
+          startSnow();
+        }
+      });
+
+      const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const handleMotionChange = () => {
+        stopSnow();
+        sizeSnow();
+        startSnow();
+      };
+      if (motionQuery.addEventListener) {
+        motionQuery.addEventListener("change", handleMotionChange);
+      } else if (motionQuery.addListener) {
+        motionQuery.addListener(handleMotionChange);
+      }
+
+      /* ============================================================
+         Go
+         ============================================================ */
+      buildGarland();
+      buildStars();
+      updateHUD();
+      sizeSnow();
+      startSnow();
+    })();
+  </script>
+</body>
+</html>
