@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guildmas Elf Morning Report</title>
+  <script>
+    (function () {
+      function applyTheme(t) {
+        if (t === "light" || t === "dark") {
+          document.documentElement.setAttribute("data-theme", t);
+        }
+      }
+      try {
+        var m = (location.hash || "").match(/theme=(light|dark)/);
+        if (m) applyTheme(m[1]);
+      } catch (e) {}
+      window.addEventListener("message", function (event) {
+        var data = event && event.data;
+        if (data && data.type === "factory:set-theme") applyTheme(data.theme);
+      });
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page-bg: #000000;
+      --surface-1: #161413;
+      --surface-2: #161413;
+      --surface-4: #342F2D;
+      --text-default: #FFFFFF;
+      --text-subheading: #9B8E87;
+      --text-muted: #948781;
+      --text-label: #9B8E87;
+      --border-1: #342F2D;
+      --border-2: #342F2D;
+      --accent: #EE6018;
+      --jade-1: rgba(111, 171, 120, 0.15);
+      --jade-border: rgba(111, 171, 120, 0.25);
+      --jade-text: #6FAB78;
+      --topaz-1: rgba(240, 163, 48, 0.15);
+      --topaz-border: rgba(240, 163, 48, 0.25);
+      --topaz-text: #F0A330;
+      --font-sans: 'Geist', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'Geist Mono', 'SF Mono', Monaco, Inconsolata, 'Roboto Mono', Consolas, monospace;
+      --radius-sm: 4px;
+      --radius-md: 4px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        color-scheme: light;
+        --page-bg: #F2F0F0;
+        --surface-1: #FFFFFF;
+        --surface-2: #FFFFFF;
+        --surface-4: rgba(22, 20, 19, 0.08);
+        --text-default: #161413;
+        --text-subheading: #161413;
+        --text-muted: #948781;
+        --text-label: #948781;
+        --border-1: rgba(52, 47, 45, 0.25);
+        --border-2: rgba(52, 47, 45, 0.45);
+      }
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --page-bg: #F2F0F0;
+      --surface-1: #FFFFFF;
+      --surface-2: #FFFFFF;
+      --surface-4: rgba(22, 20, 19, 0.08);
+      --text-default: #161413;
+      --text-subheading: #161413;
+      --text-muted: #948781;
+      --text-label: #948781;
+      --border-1: rgba(52, 47, 45, 0.25);
+      --border-2: rgba(52, 47, 45, 0.45);
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page-bg: #000000;
+      --surface-1: #161413;
+      --surface-2: #161413;
+      --surface-4: #342F2D;
+      --text-default: #FFFFFF;
+      --text-subheading: #9B8E87;
+      --text-muted: #948781;
+      --text-label: #9B8E87;
+      --border-1: #342F2D;
+      --border-2: #342F2D;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--page-bg);
+      color: var(--text-default);
+      font-family: var(--font-sans);
+      font-size: 20px;
+      font-weight: 300;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+
+    h1 { font-size: 56px; font-weight: 300; letter-spacing: -0.01em; line-height: 1.1; margin-bottom: 8px; }
+    h2 { font-size: 28px; font-weight: 300; letter-spacing: -0.01em; margin-bottom: 4px; }
+    .subtitle {
+      font-size: 14px; font-family: var(--font-mono); color: var(--text-subheading);
+      text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 20px;
+    }
+    .section-label {
+      font-size: 14px; font-family: var(--font-mono); color: var(--text-subheading);
+      text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px;
+    }
+    .text-block-sm { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
+    .mono { font-family: var(--font-mono); font-size: 14px; font-feature-settings: 'ss09'; }
+    .separator { border: none; border-top: 1px solid var(--border-1); margin: 24px 0; }
+
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border-1);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .card-title {
+      font-size: 14px; font-family: var(--font-mono); color: var(--text-subheading);
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .icon { width: 36px; height: 36px; flex-shrink: 0; color: var(--text-muted); display: block; }
+    .icon svg { width: 36px; height: 36px; display: block; }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 16px;
+    }
+    .countdown-value {
+      font-size: 48px; font-weight: 300; color: var(--accent); line-height: 1;
+      font-feature-settings: 'ss09'; letter-spacing: -0.01em;
+    }
+    .countdown-label {
+      font-size: 14px; font-family: var(--font-mono); color: var(--text-subheading);
+      text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;
+    }
+    .countdown-sub { font-size: 14px; color: var(--text-muted); margin-top: 6px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    .body-text { font-size: 16px; font-weight: 300; color: var(--text-label); line-height: 1.5; }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px;
+      border: 1px solid var(--border-1); background: transparent;
+      font-family: var(--font-mono); font-size: 12px; font-weight: 400;
+      text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);
+    }
+    .badge-accent { border-color: var(--accent); color: var(--accent); }
+    .badge-jade { border-color: var(--jade-border); color: var(--jade-text); background: var(--jade-1); }
+    .badge-topaz { border-color: var(--topaz-border); color: var(--topaz-text); background: var(--topaz-1); }
+    .badge-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .empty-state {
+      border: 1px solid var(--border-1); border-radius: var(--radius-sm);
+      padding: 20px; font-size: 14px; color: var(--text-muted); font-family: var(--font-mono);
+      letter-spacing: 0.02em;
+    }
+    .meta-row {
+      display: flex; flex-wrap: wrap; gap: 24px; padding-top: 16px;
+      border-top: 1px solid var(--border-1);
+      font-family: var(--font-mono); font-size: 14px; color: var(--text-muted);
+      letter-spacing: 0.05em; text-transform: uppercase; font-feature-settings: 'ss09';
+    }
+  </style>
+</head>
+<body data-factory-visual-scaffold="true">
+  <div class="container">
+    <h1>Guildmas Elf Morning Report</h1>
+    <div class="subtitle">Awaiting first run &middot; no report written yet</div>
+
+    <div class="card">
+      <div class="countdown">
+        <div>
+          <div class="countdown-label">Days until Christmas</div>
+          <div class="countdown-value">--</div>
+          <div class="countdown-sub">December 25. The elf counts the days each morning.</div>
+        </div>
+        <div class="icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="7" width="28" height="25" rx="2"></rect>
+            <path d="M11 4v6M25 4v6M4 14h28"></path>
+            <path d="M24 22h2v2h-2z"></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <hr class="separator">
+
+    <div class="section-label">Today's Cards</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="7" width="28" height="23" rx="2"></rect>
+              <path d="M10 15l5 4-5 4M19 23h7"></path>
+            </svg>
+          </div>
+          <div class="card-title">Tip of the day</div>
+        </div>
+        <div class="body-text">One practical developer tip lands here each morning, with a single tiny example: a command, a two-line diff, or one assertion. The elf rotates across git, testing, CI, and code review.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="5" width="26" height="26" rx="2"></rect>
+              <path d="M11 13l2 2 4-4M11 23l2 2 4-4M21 14h6M21 24h6"></path>
+            </svg>
+          </div>
+          <div class="card-title">Nice list task &middot; 15 minutes</div>
+        </div>
+        <div class="body-text">One small task a developer can finish in a quarter hour appears here: prune a merged branch, close out a TODO, or patch a README. Concrete, startable, already scoped.</div>
+      </div>
+    </div>
+
+    <hr class="separator">
+
+    <div class="section-label">Status</div>
+    <div class="badge-row" style="margin-bottom:12px">
+      <span class="badge badge-accent">Scaffold</span>
+      <span class="badge">Countdown pending</span>
+    </div>
+    <div class="empty-state">No report yet. The first run writes the countdown, the tip, the task, and the rhyme, then replaces this card with real output.</div>
+
+    <div class="meta-row" style="margin-top:24px">
+      <span>Runs: 0</span>
+      <span>Last run: --</span>
+      <span>Reports: 0</span>
+    </div>
+  </div>
+</body>
+</html>
