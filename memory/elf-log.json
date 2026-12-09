@@ -1,0 +1,19 @@
+{
+  "lastRunDate": null,
+  "lastTipDomain": null,
+  "recentTips": [],
+  "recentTasks": [],
+  "recentRhymes": [],
+  "countdownHistory": [],
+  "config": {
+    "reportWordLimit": 200,
+    "taskMaxMinutes": 15,
+    "repeatWindowDays": 14,
+    "tipDomains": [
+      "git and branch hygiene",
+      "testing",
+      "ci and pipelines",
+      "code review"
+    ]
+  }
+}
