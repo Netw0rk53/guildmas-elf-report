@@ -1569,7 +1569,47 @@
         "Every window lit. Now that’s a Guildmas."
       ];
 
-      function updateHUD() {
+      const STORAGE_KEY = "gingerbread-village-lit-v1";
+
+      function loadProgress() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          if (!Array.isArray(saved)) return [];
+          return saved.filter(index =>
+            Number.isInteger(index) && index >= 0 && index < HOUSES.length
+          );
+        } catch (error) {
+          return [];
+        }
+      }
+
+      function saveProgress() {
+        try {
+          if (litHouses.size === 0) {
+            localStorage.removeItem(STORAGE_KEY);
+          } else {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(litHouses).sort((a, b) => a - b)));
+          }
+        } catch (error) {
+          /* Storage can be unavailable; the village still works for this visit. */
+        }
+      }
+
+      function restoreVillage() {
+        loadProgress().forEach((index) => {
+          if (litHouses.has(index)) return;
+          const btn = village.children[index];
+          if (!btn) return;
+          litHouses.add(index);
+          btn.classList.add("lit");
+          btn.setAttribute("aria-pressed", "true");
+          btn.setAttribute("aria-label", HOUSES[index].name + ", lit");
+        });
+        return litHouses.size;
+      }
+
+      function updateHUD(options) {
+        const settings = options || {};
         const count = litHouses.size;
         const total = HOUSES.length;
         $("#litCount").textContent = count;
@@ -1588,16 +1628,18 @@
             panel.classList.remove("open");
             void panel.offsetWidth;
             panel.classList.add("open");
-            celebrate();
-            requestAnimationFrame(() => {
-              const rect = panel.getBoundingClientRect();
-              if (rect.bottom > window.innerHeight || rect.top < 0) {
-                panel.scrollIntoView({
-                  behavior: reduceMotion.matches ? "auto" : "smooth",
-                  block: "nearest"
-                });
-              }
-            });
+            if (!settings.restored) {
+              celebrate();
+              requestAnimationFrame(() => {
+                const rect = panel.getBoundingClientRect();
+                if (rect.bottom > window.innerHeight || rect.top < 0) {
+                  panel.scrollIntoView({
+                    behavior: reduceMotion.matches ? "auto" : "smooth",
+                    block: "nearest"
+                  });
+                }
+              });
+            }
           }
         } else {
           document.body.classList.remove("all-lit");
@@ -1627,6 +1669,7 @@
         btn.classList.add("lit");
         btn.setAttribute("aria-pressed", "true");
         btn.setAttribute("aria-label", HOUSES[index].name + ", lit");
+        saveProgress();
         spawnSparkles(btn);
         updateHUD();
         say(droidLines[Math.min(litHouses.size, droidLines.length - 1)]);
@@ -1639,6 +1682,7 @@
           btn.setAttribute("aria-pressed", "false");
           btn.setAttribute("aria-label", "Light the windows of " + HOUSES[index].name);
         });
+        saveProgress();
         updateHUD();
         say("Fresh snow! Let’s light them all again.");
       }
@@ -1724,7 +1768,11 @@
          ============================================================ */
       buildGarland();
       buildStars();
-      updateHUD();
+      const restoredCount = restoreVillage();
+      updateHUD({ restored: restoredCount > 0 });
+      if (restoredCount > 0) {
+        say(droidLines[Math.min(restoredCount, droidLines.length - 1)]);
+      }
       sizeSnow();
       startSnow();
     })();
