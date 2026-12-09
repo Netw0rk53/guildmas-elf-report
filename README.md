@@ -20,6 +20,7 @@ The whole report stays under 200 words. No emoji: the words carry the cheer.
 | `memory/state.json` | Read-only run state (`runCount`). |
 | `memory/elf-log.json` | The elf's notebook: last tip domain, recent tips, tasks, rhymes, and countdown history. |
 | `reports/` | Daily reports, one per run, named `elf-report-YYYY-MM-DD.md`. |
+| `gingerbread-village/` | Stop O: a self-contained interactive Gingerbread Village page. |
 
 ## How it runs
 
@@ -36,6 +37,12 @@ The memory log is what keeps the report written for one person instead of genera
 ## Sample report
 
 See [`reports/elf-report-2026-12-09.md`](reports/elf-report-2026-12-09.md) for a report generated on 2026-12-09, 16 days before Christmas.
+
+## Gingerbread Village (Stop O)
+
+The repository also holds the [Gingerbread Village](gingerbread-village/), an interactive page built with Factory Droid for Stop O. Click the six gingerbread houses to light their windows and collect candy canes; light them all for a small celebration, backed by falling snow, twinkling string lights, and a Droid guide.
+
+It is a single self-contained `index.html` with inline CSS and vanilla JavaScript, so you can [open it directly](gingerbread-village/index.html) in a browser.
 
 ## Secrets
 
